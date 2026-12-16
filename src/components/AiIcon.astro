@@ -1,0 +1,36 @@
+---
+interface Props {
+	name: 'claude' | 'codex' | 'gemini'
+	class?: string
+}
+
+const { name, class: className = 'h-4 w-4' } = Astro.props
+---
+
+{
+	name === 'claude' && (
+		<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' class={className} aria-hidden='true'>
+			<path
+				fill='currentColor'
+				d='M13 2v8.2l5.8-5.8l1.4 1.4L14.4 11.6H22v2h-7.6l5.8 5.8l-1.4 1.4L13 15v7h-2v-7l-5.8 5.8l-1.4-1.4l5.8-5.8H2v-2h7.6L3.8 5.8l1.4-1.4L11 10.2V2z'
+			/>
+		</svg>
+	)
+}
+{
+	name === 'codex' && (
+		<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' class={className} aria-hidden='true'>
+			<path
+				fill='currentColor'
+				d='M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm4.2 4.5l3.1 2.5l-3.1 2.5l1.3 1.5l4.5-3.6a.5.5 0 0 0 0-.8L9.5 8zm5.3 5.5v2H17v-2z'
+			/>
+		</svg>
+	)
+}
+{
+	name === 'gemini' && (
+		<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' class={className} aria-hidden='true'>
+			<path fill='currentColor' d='M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6Z' />
+		</svg>
+	)
+}
