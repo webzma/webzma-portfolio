@@ -24,12 +24,14 @@ const config = {
 			colors: {
 				paper: 'oklch(var(--ok-paper) / <alpha-value>)',
 				'paper-2': 'oklch(var(--ok-paper-2) / <alpha-value>)',
+				'paper-3': 'oklch(var(--ok-paper-3) / <alpha-value>)',
 				rule: 'oklch(var(--ok-rule) / <alpha-value>)',
 				'rule-2': 'oklch(var(--ok-rule-2) / <alpha-value>)',
 				ink: 'oklch(var(--ok-ink) / <alpha-value>)',
 				'ink-2': 'oklch(var(--ok-ink-2) / <alpha-value>)',
 				'accent-ink': 'oklch(var(--ok-accent-ink) / <alpha-value>)',
 				'accent-fg': 'oklch(var(--ok-accent-fg) / <alpha-value>)',
+				add: 'oklch(var(--ok-add) / <alpha-value>)',
 				focus: 'oklch(var(--ok-focus) / <alpha-value>)',
 				band: 'oklch(var(--ok-band) / <alpha-value>)',
 				'band-2': 'oklch(var(--ok-band-2) / <alpha-value>)',
@@ -78,13 +80,12 @@ const config = {
 				sm: 'var(--radius)'
 			},
 			fontFamily: {
-				// Martian Mono (display + mono) and Inter (body). `satoshi` stays as an alias onto the body
-				// face so the blog / tools / 404 routes keep rendering unchanged.
-				sans: ['Inter', ...fontFamily.sans],
-				body: ['Inter', ...fontFamily.sans],
-				satoshi: ['Inter', ...fontFamily.sans],
-				display: ['Martian Mono Variable', ...fontFamily.mono],
-				mono: ['Martian Mono Variable', ...fontFamily.mono]
+				// Space Grotesk (display), Inter (body) and JetBrains Mono (technical readouts).
+				sans: ['Inter Variable', 'Inter', ...fontFamily.sans],
+				body: ['Inter Variable', 'Inter', ...fontFamily.sans],
+				satoshi: ['Inter Variable', 'Inter', ...fontFamily.sans],
+				display: ['Space Grotesk Variable', ...fontFamily.sans],
+				mono: ['JetBrains Mono Variable', ...fontFamily.mono]
 			}
 		}
 	}

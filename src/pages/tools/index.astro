@@ -1,72 +1,103 @@
 ---
+import { Icon } from 'astro-icon/components'
+import AiIcon from '@/components/AiIcon.astro'
 import PageHead from '@/components/PageHead.astro'
 import PageLayout from '@/layouts/BaseLayout.astro'
 import Section from '@/components/Section.astro'
-import IndexRow from '@/components/IndexRow.astro'
 import { getLangFromUrl, useTranslations } from '@/i18n/utils'
 
 const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
 
-/*
-	The coloured icon tiles are gone on purpose. The index contains no icons at
-	all — its whole containment vocabulary is hairlines — so a grid of brand
-	colours here was the loudest thing on the site and belonged to a different
-	one. A tool is a row, like a project and a role.
-*/
 interface Tool {
 	name: string
 	description: string
 	href: string
 	host: string
+	icon?: string
+	aiIcon?: 'claude' | 'codex' | 'gemini'
 }
 
 const GROUPS: { title: string; unit: string; tools: Tool[] }[] = [
+	{
+		title: 'Inteligencia Artificial',
+		unit: 'modelos',
+		tools: [
+			{
+				name: 'Claude',
+				description: 'Arquitectura, revisión profunda y refactorización asistida',
+				href: 'https://claude.ai/',
+				host: 'claude.ai',
+				aiIcon: 'claude'
+			},
+			{
+				name: 'Codex',
+				description: 'Agente en terminal, iteración rápida y automatización',
+				href: 'https://openai.com/codex/',
+				host: 'openai.com',
+				aiIcon: 'codex'
+			},
+			{
+				name: 'Gemini',
+				description: 'Contexto largo, razonamiento multimodal y prototipado UI',
+				href: 'https://gemini.google.com/',
+				host: 'gemini.google.com',
+				aiIcon: 'gemini'
+			}
+		]
+	},
 	{
 		title: 'Desarrollo',
 		unit: 'herramientas',
 		tools: [
 			{
 				name: 'VS Code',
-				description: 'Editor de código',
+				description: 'Editor de código principal',
 				href: 'https://code.visualstudio.com/',
-				host: 'code.visualstudio.com'
+				host: 'code.visualstudio.com',
+				icon: 'vscode'
 			},
 			{
 				name: 'GitHub',
 				description: 'Control de versiones y CI',
 				href: 'https://github.com/',
-				host: 'github.com'
+				host: 'github.com',
+				icon: 'github'
 			},
 			{
 				name: 'Payload',
-				description: 'CMS sobre Node, para contenido que el cliente administra',
+				description: 'CMS sobre Node para contenido administrable',
 				href: 'https://payloadcms.com/',
-				host: 'payloadcms.com'
+				host: 'payloadcms.com',
+				icon: 'payload'
 			},
 			{
 				name: 'Strapi',
-				description: 'CMS headless',
+				description: 'CMS headless flexible',
 				href: 'https://strapi.io/',
-				host: 'strapi.io'
+				host: 'strapi.io',
+				icon: 'strapi'
 			},
 			{
 				name: 'Postman',
-				description: 'Pruebas de API',
+				description: 'Diseño y pruebas de API',
 				href: 'https://www.postman.com/',
-				host: 'postman.com'
+				host: 'postman.com',
+				icon: 'postman'
 			},
 			{
 				name: 'Docker',
 				description: 'Entornos reproducibles',
 				href: 'https://www.docker.com/',
-				host: 'docker.com'
+				host: 'docker.com',
+				icon: 'docker'
 			},
 			{
 				name: 'Vercel',
-				description: 'Despliegue — incluido este sitio',
+				description: 'Despliegue continuo — incluido este sitio',
 				href: 'https://vercel.com/',
-				host: 'vercel.com'
+				host: 'vercel.com',
+				icon: 'vercel'
 			}
 		]
 	},
@@ -76,9 +107,10 @@ const GROUPS: { title: string; unit: string; tools: Tool[] }[] = [
 		tools: [
 			{
 				name: 'Figma',
-				description: 'Diseño de interfaces',
+				description: 'Sistemas de diseño y prototipado UI',
 				href: 'https://www.figma.com/',
-				host: 'figma.com'
+				host: 'figma.com',
+				icon: 'figma'
 			}
 		]
 	},
@@ -88,15 +120,17 @@ const GROUPS: { title: string; unit: string; tools: Tool[] }[] = [
 		tools: [
 			{
 				name: 'Notion',
-				description: 'Organización y notas',
+				description: 'Documentación técnica y notas',
 				href: 'https://www.notion.so/product',
-				host: 'notion.so'
+				host: 'notion.so',
+				icon: 'notion'
 			},
 			{
 				name: 'Slack',
 				description: 'Comunicación con equipos y clientes',
 				href: 'https://slack.com/',
-				host: 'slack.com'
+				host: 'slack.com',
+				icon: 'slack'
 			}
 		]
 	}
@@ -115,15 +149,31 @@ const GROUPS: { title: string; unit: string; tools: Tool[] }[] = [
 				unit={group.unit}
 				style={`--i: ${i + 2}`}
 			>
-				{group.tools.map((tool) => (
-					<IndexRow
-						title={tool.name}
-						meta={tool.host}
-						description={tool.description}
-						href={tool.href}
-						external
-					/>
-				))}
+				<div class='tool-grid'>
+					{group.tools.map((tool) => (
+						<a
+							class='tool-card'
+							href={tool.href}
+							target='_blank'
+							rel='noopener noreferrer'
+						>
+							<span class='tool-card__icon' aria-hidden='true'>
+								{tool.aiIcon && <AiIcon name={tool.aiIcon} class='h-5 w-5' />}
+								{tool.icon && <Icon name={tool.icon} class='h-5 w-5' />}
+							</span>
+							<div class='min-w-0'>
+								<h3 class='tool-card__title'>
+									{tool.name}{' '}
+									<span class='row__arrow' aria-hidden='true'>
+										&#8599;&#xFE0E;
+									</span>
+								</h3>
+								<p class='tool-card__host'>{tool.host}</p>
+								<p class='tool-card__desc'>{tool.description}</p>
+							</div>
+						</a>
+					))}
+				</div>
 			</Section>
 		))
 	}

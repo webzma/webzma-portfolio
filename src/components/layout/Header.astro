@@ -6,48 +6,90 @@ const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
 const translatePath = useTranslatedPath(lang)
 
-// N9 · Edge-aligned minimal. Wordmark hard-left, controls hard-right, nothing
-// in between — the empty middle is the design. Deliberately NOT the wordmark +
-// inline-link-row + button-right bar: that shape is genre-blind and reads the
-// same on a bakery and a B2B SaaS. Blog and Herramientas live in the closing
-// band, where a portfolio's secondary destinations belong.
+const path = Astro.url.pathname
+const isHome = path === '/' || path === '/en/' || path === '/en'
+const isBlog = path.startsWith('/blog') || path.startsWith('/tags')
+const isTools = path.startsWith('/tools')
+const isWork = path.includes('/work/')
+
+const homeHref = translatePath('/')
 ---
 
 <header class='nav'>
 	<nav class='shell nav__inner' aria-label={t('nav.label')}>
-		<a href={translatePath('/')} class='nav__mark' aria-label={t('nav.home')}>webzma</a>
+		<a href={homeHref} class='nav__mark' aria-label={t('nav.home')} data-astro-prefetch>
+			<span class='nav__glyph' aria-hidden='true'>
+				<svg width='15' height='15' viewBox='0 0 24 24' fill='none'>
+					<path
+						d='M3.5 6.5L7.8 18L12 8.8L16.2 18L20.5 6.5'
+						stroke='currentColor'
+						stroke-width='2.3'
+						stroke-linecap='round'
+						stroke-linejoin='round'></path>
+				</svg>
+			</span>
+			<span>webzma</span>
+		</a>
+
+		<div class='nav__links'>
+			<a
+				href={`${homeHref}#trabajo`}
+				class='nav__link'
+				aria-current={isWork ? 'page' : undefined}
+				data-astro-prefetch
+			>
+				{t('nav.work')}
+			</a>
+			<a href={`${homeHref}#trayectoria`} class='nav__link' data-astro-prefetch>
+				{t('nav.trajectory')}
+			</a>
+			<a
+				href='/blog/'
+				class='nav__link'
+				aria-current={isBlog ? 'page' : undefined}
+				data-astro-prefetch
+			>
+				{t('nav.blog')}
+			</a>
+			<a
+				href='/tools/'
+				class='nav__link'
+				aria-current={isTools ? 'page' : undefined}
+				data-astro-prefetch
+			>
+				{t('nav.tools')}
+			</a>
+		</div>
 
 		<div class='nav__side'>
 			<LanguagePicker />
 
-			<button id='toggleDarkMode' class='icon-btn' type='button'>
+			<button id='toggleDarkMode' class='icon-btn' type='button' title={t('nav.theme')}>
 				<span class='sr-only'>{t('nav.theme')}</span>
 				<svg
 					xmlns='http://www.w3.org/2000/svg'
 					viewBox='0 0 24 24'
 					class='h-4 w-4 dark:hidden'
 					aria-hidden='true'
-					><path
-						fill='currentColor'
-						d='M12 15q1.25 0 2.125-.875T15 12q0-1.25-.875-2.125T12 9q-1.25 0-2.125.875T9 12q0 1.25.875 2.125T12 15m0 1q-1.671 0-2.836-1.164T8 12q0-1.671 1.164-2.836T12 8q1.671 0 2.836 1.164T16 12q0 1.671-1.164 2.836T12 16m-7-3.5H1.5v-1H5zm17.5 0H19v-1h3.5zM11.5 5V1.5h1V5zm0 17.5V19h1v3.5zM6.746 7.404l-2.16-2.098l.695-.744l2.111 2.134zM18.72 19.438l-2.117-2.14l.652-.702l2.16 2.098zM16.596 6.746l2.098-2.16l.744.695l-2.134 2.111zM4.562 18.72l2.14-2.117l.663.652l-2.078 2.179zM12 12'
-					></path></svg
 				>
+					<path
+						fill='currentColor'
+						d='M12 15q1.25 0 2.125-.875T15 12q0-1.25-.875-2.125T12 9q-1.25 0-2.125.875T9 12q0 1.25.875 2.125T12 15m0 1q-1.671 0-2.836-1.164T8 12q0-1.671 1.164-2.836T12 8q1.671 0 2.836 1.164T16 12q0 1.671-1.164 2.836T12 16m-7-3.5H1.5v-1H5zm17.5 0H19v-1h3.5zM11.5 5V1.5h1V5zm0 17.5V19h1v3.5zM6.746 7.404l-2.16-2.098l.695-.744l2.111 2.134zM18.72 19.438l-2.117-2.14l.652-.702l2.16 2.098zM16.596 6.746l2.098-2.16l.744.695l-2.134 2.111zM4.562 18.72l2.14-2.117l.663.652l-2.078 2.179z'
+					></path>
+				</svg>
 				<svg
 					xmlns='http://www.w3.org/2000/svg'
 					viewBox='0 0 24 24'
 					class='hidden h-4 w-4 dark:block'
 					aria-hidden='true'
-					><path
+				>
+					<path
 						fill='currentColor'
 						d='M12.058 20q-3.334 0-5.667-2.333Q4.058 15.333 4.058 12q0-3.038 1.98-5.27Q8.02 4.5 10.942 4.097q.081 0 .159.006t.153.017q-.506.706-.801 1.57q-.295.865-.295 1.811q0 2.667 1.866 4.533q1.867 1.867 4.534 1.867q.952 0 1.813-.295q.862-.295 1.548-.801q.012.075.018.153q.005.078.005.158q-.384 2.923-2.615 4.904T12.057 20'
-					></path></svg
-				>
+					></path>
+				</svg>
 			</button>
 
-			<!--
-				The single CTA, and the page's only solid cobalt fill. The label
-				drops to "CV" under 640px so it can never wrap to two lines.
-			-->
 			<a
 				class='btn btn--primary'
 				href='/cv-2026.pdf'
@@ -60,11 +102,57 @@ const translatePath = useTranslatedPath(lang)
 			</a>
 		</div>
 	</nav>
+
+	<div class='shell nav__mobile-strip'>
+		<a
+			href={homeHref}
+			class='nav__mobile-link'
+			aria-current={isHome ? 'page' : undefined}
+			data-astro-prefetch
+		>
+			{t('back.home')}
+		</a>
+		<a
+			href={`${homeHref}#trabajo`}
+			class='nav__mobile-link'
+			aria-current={isWork ? 'page' : undefined}
+			data-astro-prefetch
+		>
+			{t('nav.work')}
+		</a>
+		<a href={`${homeHref}#trayectoria`} class='nav__mobile-link' data-astro-prefetch>
+			{t('nav.trajectory')}
+		</a>
+		<a
+			href='/blog/'
+			class='nav__mobile-link'
+			aria-current={isBlog ? 'page' : undefined}
+			data-astro-prefetch
+		>
+			{t('nav.blog')}
+		</a>
+		<a
+			href='/tools/'
+			class='nav__mobile-link'
+			aria-current={isTools ? 'page' : undefined}
+			data-astro-prefetch
+		>
+			{t('nav.tools')}
+		</a>
+	</div>
 </header>
 
 <script>
-	document.getElementById('toggleDarkMode')?.addEventListener('click', () => {
-		const next = localStorage.getItem('theme') === 'light' ? 'dark' : 'light'
-		document.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: next } }))
-	})
+	function bindThemeToggle() {
+		const btn = document.getElementById('toggleDarkMode')
+		if (!btn || btn.dataset.bound === 'true') return
+		btn.dataset.bound = 'true'
+		btn.addEventListener('click', () => {
+			const next = localStorage.getItem('theme') === 'light' ? 'dark' : 'light'
+			document.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: next } }))
+		})
+	}
+
+	bindThemeToggle()
+	document.addEventListener('astro:after-swap', bindThemeToggle)
 </script>

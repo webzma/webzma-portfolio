@@ -4,17 +4,25 @@ import { getLangFromUrl, useTranslatedPath } from '../i18n/utils'
 
 const lang = getLangFromUrl(Astro.url)
 const translatePath = useTranslatedPath(lang)
-
-// Two locales, so the picker is a toggle, not a dropdown. No menu, no JS.
-// Set as a mono readout to match the nav wordmark.
-const other = (Object.keys(languages) as Array<keyof typeof languages>).find((l) => l !== lang)!
+const locales = Object.keys(languages) as Array<keyof typeof languages>
 ---
 
-<a
-	href={translatePath('/', other)}
-	class='mono-label lang whitespace-nowrap'
-	aria-label={`${languages[other]}`}
-	lang={other === defaultLang ? 'es' : other}
->
-	{other.toUpperCase()}
-</a>
+<div class='lang-pill' role='group' aria-label='Idioma / Language'>
+	{
+		locales.map((code) => {
+			const active = code === lang
+			return (
+				<a
+					href={translatePath('/', code)}
+					class:list={['lang-pill__item', active && 'lang-pill__item--active']}
+					aria-label={languages[code]}
+					aria-current={active ? 'true' : undefined}
+					lang={code === defaultLang ? 'es' : code}
+					data-astro-prefetch
+				>
+					{code.toUpperCase()}
+				</a>
+			)
+		})
+	}
+</div>

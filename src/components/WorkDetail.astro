@@ -1,6 +1,6 @@
 ---
-import PageHead from '@/components/PageHead.astro'
-
+import { Icon } from 'astro-icon/components'
+import AiIcon from '@/components/AiIcon.astro'
 import { getLangFromUrl, useTranslations, useTranslatedPath } from '@/i18n/utils'
 import { projects } from '@/i18n/ui'
 
@@ -14,91 +14,298 @@ const lang = getLangFromUrl(Astro.url)
 const t = useTranslations(lang)
 const translatePath = useTranslatedPath(lang)
 
-const project = projects[lang].find((p) => p.slug === slug)
+const studiedProjects = projects[lang].filter((p) => p.study)
+const currentIdx = studiedProjects.findIndex((p) => p.slug === slug)
+const project = studiedProjects[currentIdx]
+
 if (!project || !project.study) {
-	/* The route only generates slugs that have a study, so reaching this means
-	   the two locales have drifted apart. Fail loudly at build rather than
-	   render an empty page. */
 	throw new Error(`No case study for "${slug}" in locale "${lang}".`)
 }
 
 const { study } = project
+const totalCases = studiedProjects.length
+const caseIndex = String(currentIdx + 1).padStart(2, '0')
+const totalLabel = String(totalCases).padStart(2, '0')
 
-/* Same three-column spec sheet as the index's proof column. A case study is
-   still a spec sheet — it just has prose attached. */
+const prevProject =
+	totalCases > 1 ? studiedProjects[(currentIdx - 1 + totalCases) % totalCases] : undefined
+const nextProject =
+	totalCases > 1 ? studiedProjects[(currentIdx + 1) % totalCases] : undefined
+
+const stackTokens = project.stack.split('·').map((s) => s.trim())
+
+const iconMap: Record<string, string> = {
+	'Next.js': 'nextjs',
+	TailwindCSS: 'tailwindcss',
+	Shopify: 'shopify',
+	'Payload CMS': 'payload',
+	React: 'react',
+	Astro: 'astro',
+	'Node.js': 'nodejs',
+	TypeScript: 'typescript',
+	Docker: 'docker',
+	Strapi: 'strapi',
+	Vercel: 'vercel',
+	Figma: 'figma'
+}
+
 const facts = [
+	{ label: t('work.domain'), value: project.host },
+	{ label: t('work.category'), value: project.categoryLabel },
 	project.year && { label: t('work.year'), value: project.year },
 	project.role && { label: t('work.role'), value: project.role },
 	{
 		label: t('work.status'),
 		value: t(project.status === 'live' ? 'status.live' : 'status.archived')
-	},
-	{ label: t('work.stack'), value: project.stack }
+	}
 ].filter(Boolean) as { label: string; value: string }[]
 ---
 
-<PageHead
-	title={project.name}
-	lede={project.description}
-	backHref={`${translatePath('/')}#trabajo`}
-	backLabel={t('work.back')}
-/>
+<!-- ══ Case Hero Dossier ═══════════════════════════════════════════════════ -->
+<header class='case-hero reveal' style='--i: 1'>
+	<div class='case-hero__topbar'>
+		<a class='backlink' href={`${translatePath('/')}#trabajo`} data-astro-prefetch>
+			<span class='backlink__arrow' aria-hidden='true'>&#8592;</span>
+			{t('work.back')}
+		</a>
 
-<div class='reveal' style='--i: 2'>
-	<dl class='spec mt-10'>
-		{
-			facts.map((fact) => (
-				<div class='spec__row'>
-					<dt class='mono-label'>{fact.label}</dt>
-					<dd class='spec__value'>{fact.value}</dd>
-				</div>
-			))
-		}
-	</dl>
-
-	{
-		project.shot && (
-			<img
-				class='case__shot'
-				src={project.shot}
-				alt={`${project.name} — ${project.host}`}
-				loading='lazy'
-				decoding='async'
-			/>
-		)
-	}
-
-	<!--
-		Brief → decisions → outcome. The three things a client reads, in the
-		order they ask about them. Each one is the index's section head shape:
-		a pinned mono label on the left, the prose on the right.
-	-->
-	<section class='case__block'>
-		<h2 class='section__label'>{t('work.brief')}</h2>
-		<p class='case__body'>{study.brief}</p>
-	</section>
-
-	<section class='case__block'>
-		<h2 class='section__label'>{t('work.decisions')}</h2>
-		<div>
-			{study.decisions.map((decision) => <p class='case__body'>{decision}</p>)}
+		<div class='case-hero__badges'>
+			<span class='case-index-pill'>
+				{t('work.case')} {caseIndex} / {totalLabel}
+			</span>
+			<span
+				class:list={[
+					'project-card__status',
+					project.status === 'archived' && 'project-card__status--archived'
+				]}
+			>
+				{t(project.status === 'live' ? 'status.live' : 'status.archived')}
+			</span>
 		</div>
-	</section>
+	</div>
 
-	<section class='case__block'>
-		<h2 class='section__label'>{t('work.outcome')}</h2>
-		<p class='case__body'>{study.outcome}</p>
-	</section>
+	<h1 class='case-hero__title'>{project.name}</h1>
+	<p class='case-hero__lede'>{project.description}</p>
 
-	<!--
-		The live site, at the end. The visitor reads the story first and then
-		leaves on purpose, instead of bouncing off the index.
-	-->
-	<div class='case__visit'>
-		<span class='mono-label'>{project.host}</span>
-		<a class='link whitespace-nowrap' href={project.href} target='_blank' rel='noopener noreferrer'>
-			{t('work.visit')}
-			<span class='row__arrow' aria-hidden='true'>&nbsp;&#8599;&#xFE0E;</span>
+	<div class='case-hero__bar'>
+		<div class='project-card__tags'>
+			{stackTokens.map((tech) => <span class='tech-pill'>{tech}</span>)}
+		</div>
+
+		<a
+			class='btn btn--primary whitespace-nowrap'
+			href={project.href}
+			target='_blank'
+			rel='noopener noreferrer'
+		>
+			<span>{t('work.visit')}</span>
+			<span aria-hidden='true'>&#8599;&#xFE0E;</span>
 		</a>
 	</div>
+</header>
+
+<!-- ══ Framed Browser Showcase / Blueprint Stage ═══════════════════════════ -->
+<figure class='case-stage reveal' style='--i: 2'>
+	<div class='case-stage__chrome'>
+		<div class='case-stage__dots' aria-hidden='true'>
+			<span></span>
+			<span></span>
+			<span></span>
+		</div>
+		<span class='case-stage__url'>{project.href}</span>
+		<span class='mono-label'>{project.categoryLabel}</span>
+	</div>
+
+	{
+		project.shot ? (
+			<img
+				class='case-stage__img'
+				src={project.shot}
+				alt={`${project.name} — ${project.host}`}
+				loading='eager'
+				decoding='async'
+			/>
+		) : (
+			<div class='case-blueprint'>
+				<span class='mono-label'>{t('work.domain')}</span>
+				<p class='case-blueprint__host'>{project.host}</p>
+				<p class='case-hero__lede mt-0'>{t('work.blueprint')}</p>
+			</div>
+		)
+	}
+</figure>
+
+<!-- ══ Two-Column Sticky Dossier Story ═════════════════════════════════════ -->
+<div class='case-dossier reveal' style='--i: 3'>
+	<aside class='case-rail'>
+		<nav class='case-rail__card' aria-label={t('work.contents')}>
+			<p class='mono-label'>{t('work.contents')}</p>
+			<div class='case-chapters-nav'>
+				<a href='#contexto'>
+					<span>01</span>
+					{t('work.brief')}
+				</a>
+				<a href='#decisiones'>
+					<span>02</span>
+					{t('work.decisions')}
+				</a>
+				<a href='#arquitectura'>
+					<span>03</span>
+					{t('work.architecture')}
+				</a>
+				<a href='#resultado'>
+					<span>04</span>
+					{t('work.outcome')}
+				</a>
+			</div>
+		</nav>
+
+		<div class='case-rail__card'>
+			<dl class='spec border-t-0'>
+				{
+					facts.map((fact) => (
+						<div class='spec__row'>
+							<dt class='mono-label'>{fact.label}</dt>
+							<dd class='spec__value'>{fact.value}</dd>
+						</div>
+					))
+				}
+			</dl>
+
+			<div class='mt-5 border-t border-rule pt-4'>
+				<a
+					class='link inline-flex items-center font-mono text-xs font-semibold'
+					href={project.href}
+					target='_blank'
+					rel='noopener noreferrer'
+				>
+					{t('work.visit')}
+					<span class='row__arrow' aria-hidden='true'>&nbsp;&#8599;&#xFE0E;</span>
+				</a>
+			</div>
+		</div>
+	</aside>
+
+	<article class='case-story'>
+		<section class='story-chapter' id='contexto'>
+			<header class='story-chapter__head'>
+				<span class='story-chapter__num'>01</span>
+				<h2 class='story-chapter__title'>{t('work.brief')}</h2>
+			</header>
+			<p class='story-brief'>{study.brief}</p>
+		</section>
+
+		<section class='story-chapter' id='decisiones'>
+			<header class='story-chapter__head'>
+				<span class='story-chapter__num'>02</span>
+				<h2 class='story-chapter__title'>{t('work.decisions')}</h2>
+			</header>
+			<div class='decision-cards'>
+				{
+					study.decisions.map((decision, idx) => (
+						<div class='decision-card'>
+							<span class='decision-card__num'>{String(idx + 1).padStart(2, '0')}</span>
+							<p class='decision-card__text'>{decision}</p>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<section class='story-chapter' id='arquitectura'>
+			<header class='story-chapter__head'>
+				<span class='story-chapter__num'>03</span>
+				<h2 class='story-chapter__title'>{t('work.architecture')}</h2>
+			</header>
+			<div class='stack-grid'>
+				{
+					stackTokens.map((tech) => {
+						const iconName = iconMap[tech]
+						const isClaude = tech === 'Claude Code'
+						return (
+							<div class='stack-detail-card'>
+								<span class='stack-detail-card__icon' aria-hidden='true'>
+									{isClaude ? (
+										<AiIcon name='claude' class='h-4 w-4' />
+									) : iconName ? (
+										<Icon name={iconName} class='h-4 w-4' />
+									) : (
+										<svg width='16' height='16' viewBox='0 0 24 24' fill='none'>
+											<path
+												d='M12 3L21 7.5L12 12L3 7.5L12 3Z'
+												stroke='currentColor'
+												stroke-width='2'
+												stroke-linejoin='round'
+											/>
+											<path
+												d='M3 12L12 16.5L21 12M3 16.5L12 21L21 16.5'
+												stroke='currentColor'
+												stroke-width='2'
+												stroke-linecap='round'
+												stroke-linejoin='round'
+											/>
+										</svg>
+									)}
+								</span>
+								<span class='stack-detail-card__name'>{tech}</span>
+							</div>
+						)
+					})
+				}
+			</div>
+		</section>
+
+		<section class='story-chapter' id='resultado'>
+			<header class='story-chapter__head'>
+				<span class='story-chapter__num'>04</span>
+				<h2 class='story-chapter__title'>{t('work.outcome')}</h2>
+			</header>
+			<div class='outcome-panel'>
+				<p class='outcome-panel__text'>{study.outcome}</p>
+				<div class='flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-4'>
+					<span class='font-mono text-xs text-muted'>{project.host}</span>
+					<a
+						class='btn btn--primary whitespace-nowrap'
+						href={project.href}
+						target='_blank'
+						rel='noopener noreferrer'
+					>
+						<span>{t('work.visit')}</span>
+						<span aria-hidden='true'>&#8599;&#xFE0E;</span>
+					</a>
+				</div>
+			</div>
+		</section>
+	</article>
 </div>
+
+<!-- ══ Previous / Next Case Switcher ═══════════════════════════════════════ -->
+{
+	(prevProject || nextProject) && (
+		<nav class='case-pager reveal' style='--i: 4' aria-label={t('work.case')}>
+			{prevProject && (
+				<a
+					class='case-pager__card'
+					href={translatePath(`/work/${prevProject.slug}/`)}
+					data-astro-prefetch
+				>
+					<span class='case-pager__dir'>&#8592; {t('work.prev')}</span>
+					<span class='case-pager__title'>{prevProject.name}</span>
+					<span class='case-pager__meta'>{prevProject.categoryLabel}</span>
+				</a>
+			)}
+
+			{nextProject && (
+				<a
+					class='case-pager__card case-pager__card--next'
+					href={translatePath(`/work/${nextProject.slug}/`)}
+					data-astro-prefetch
+				>
+					<span class='case-pager__dir'>{t('work.next')} &#8594;</span>
+					<span class='case-pager__title'>{nextProject.name}</span>
+					<span class='case-pager__meta'>{nextProject.categoryLabel}</span>
+				</a>
+			)}
+		</nav>
+	)
+}

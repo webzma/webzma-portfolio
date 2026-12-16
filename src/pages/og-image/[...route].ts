@@ -19,13 +19,13 @@ export const prerender = true
 	trade-off the theme-color meta tags make.)
 */
 const COLOR = {
-	ground: '#101712', // --ok-paper-2
-	rule: '#323b34', // --ok-rule-2
-	muted: '#8a9a8a', // --ok-muted
-	ink2: '#ced8c9', // --ok-ink-2
-	ink: '#eff4eb', // --ok-ink
-	accent: '#f4c352', // --ok-accent-ink
-	add: '#86d489' // --ok-add
+	ground: '#0e1019', // Midnight Indigo-Obsidian
+	rule: '#2c3144', // Architectural hairline
+	muted: '#8f96ad', // Cool-silver muted
+	ink2: '#d8d3c9', // Warm stone
+	ink: '#f6f3ec', // Warm alabaster
+	accent: '#f06843', // Electric Vermilion
+	add: '#54d6a8' // Verdigris jade
 }
 
 const WIDTH = 1200
@@ -61,9 +61,6 @@ const loadedFonts = await Promise.all(
 		data: await readFile(`./src/assets/og-fonts/${file}`)
 	}))
 )
-
-const portrait = await readFile('./src/assets/og-portrait.jpeg')
-const portraitSrc = `data:image/jpeg;base64,${portrait.toString('base64')}`
 
 const prompt = (command: string) =>
 	row(
@@ -109,44 +106,55 @@ function homeCard(lang: Lang) {
 	return column(
 		{ flex: 1, justifyContent: 'space-between' },
 		row(
-			{ justifyContent: 'space-between', gap: 48 },
+			{ justifyContent: 'space-between', alignItems: 'flex-start', gap: 40 },
 			column(
 				{ flex: 1 },
-				prompt('whoami'),
+				row(
+					{ alignItems: 'center', gap: 16, fontSize: 24, color: COLOR.accent, fontWeight: 700 },
+					mark(16),
+					'webzma · AI × CODE'
+				),
 				column(
 					{
 						marginTop: 28,
-						fontSize: 100,
+						fontSize: 96,
 						fontWeight: 700,
-						lineHeight: 1.04,
+						lineHeight: 1.02,
 						letterSpacing: '-0.05em',
 						color: COLOR.ink
 					},
 					el('span', {}, first),
 					el('span', {}, rest.join(' '))
 				),
-				el('div', { marginTop: 24, fontSize: 34, color: COLOR.accent }, t['hero.role']),
-				el('div', { marginTop: 14, fontSize: 25, color: COLOR.ink2 }, t['og.stack'])
+				el('div', { marginTop: 24, fontSize: 32, color: COLOR.accent }, t['hero.role']),
+				el('div', { marginTop: 14, fontSize: 24, color: COLOR.ink2 }, t['og.stack'])
 			),
-			{
-				type: 'img',
-				props: {
-					src: portraitSrc,
-					width: 340,
-					height: 340,
-					style: { borderRadius: '50%', flexShrink: 0 }
-				}
-			}
+			column(
+				{
+					width: 320,
+					padding: '28px',
+					borderRadius: 16,
+					border: `2px solid ${COLOR.rule}`,
+					background: '#161925',
+					gap: 16,
+					flexShrink: 0
+				},
+				el('div', { fontSize: 18, color: COLOR.muted }, 'AI WORKFLOW'),
+				el('div', { fontSize: 28, fontWeight: 700, color: COLOR.ink }, 'Claude'),
+				el('div', { fontSize: 28, fontWeight: 700, color: COLOR.ink }, 'Codex'),
+				el('div', { fontSize: 28, fontWeight: 700, color: COLOR.ink }, 'Gemini'),
+				el('div', { marginTop: 8, fontSize: 20, color: COLOR.add }, '@ Factor[IA] · Remote')
+			)
 		),
 		footer(
 			row(
-				{ alignItems: 'center', gap: 16, color: COLOR.accent },
-				el('div', { width: 16, height: 16, borderRadius: 16, background: COLOR.accent }),
+				{ alignItems: 'center', gap: 16, color: COLOR.add },
+				el('div', { width: 16, height: 16, borderRadius: 16, background: COLOR.add }),
 				t['hero.status']
 			),
 			row(
 				{ gap: 14, color: COLOR.ink2 },
-				el('span', { color: COLOR.add, fontWeight: 700 }, '+'),
+				el('span', { color: COLOR.accent, fontWeight: 700 }, '+'),
 				`${live} ${t['og.shipped']}`
 			)
 		)

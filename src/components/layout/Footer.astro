@@ -10,37 +10,31 @@ const linkedin = socials.find((s) => s.label === 'LinkedIn')
 const elsewhere = socials.filter((s) => s.label !== 'LinkedIn')
 ---
 
-<!--
-	Ft5 · Statement, set on the page's one dark beat. Cobalt is a light theme
-	with a single graphite band, not a dark theme — the band closes the page
-	and gives it a light → dark rhythm. One closing sentence, one action, then
-	a hairline and the credits. No sitemap columns, no social-icon row.
--->
 <footer class='band reveal' style='--i: 5'>
-	<div class='shell py-20 sm:py-28'>
+	<div class='shell relative py-20 sm:py-28'>
+		<p class='mono-label mb-4 text-[color:var(--color-band-accent)]'>{t('hero.status')}</p>
 		<p class='band__statement'>{t('footer.statement')}</p>
 
-		{
-			linkedin && (
-				<p class='mt-8 text-sm'>
+		<div class='mt-8 flex flex-wrap items-center gap-4'>
+			{
+				linkedin && (
 					<a
-						class='band__link whitespace-nowrap'
+						class='btn btn--primary whitespace-nowrap'
 						href={linkedin.href}
 						target='_blank'
 						rel='noopener noreferrer'
 					>
-						{t('footer.cta')}
-						<span aria-hidden='true'>&nbsp;&#8599;&#xFE0E;</span>
+						<span>{t('footer.cta')}</span>
+						<span aria-hidden='true'>&#8599;&#xFE0E;</span>
 					</a>
-				</p>
-			)
-		}
+				)
+			}
 
-		<!--
-			The colophon. What the page is actually made of, stated plainly —
-			the most honest thing a developer's site can print, and the one
-			claim on it a reader can verify by pressing Ctrl+U.
-		-->
+			<a class='band__link font-mono text-xs' href={`mailto:${contact.email}`}>
+				{contact.email}
+			</a>
+		</div>
+
 		<div
 			class='band__meta mt-16 flex flex-col gap-y-5 pt-6 sm:mt-20 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-10'
 		>
@@ -61,15 +55,9 @@ const elsewhere = socials.filter((s) => s.label !== 'LinkedIn')
 			</div>
 
 			<nav
-				class='flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm'
+				class='flex flex-wrap items-baseline gap-x-5 gap-y-2 font-mono text-xs'
 				aria-label={t('footer.elsewhere')}
 			>
-				{
-					/* Not translatePath(): the blog and the tools list are only
-					   built unprefixed, so /en/blog/ was a 404 for every English
-					   visitor who clicked here. When those pages get an English
-					   build, put translatePath back. */
-				}
 				<a class='band__nav-link whitespace-nowrap' href='/blog/'>
 					{t('nav.blog')}
 				</a>

@@ -5,10 +5,10 @@ export const siteConfig: SiteConfig = {
 	// Used as both a meta property (src/components/BaseHead.astro L:31 + L:49) & the generated satori png (src/pages/og-image/[slug].png.ts)
 	author: 'webzma',
 	// Meta property used to construct the meta title property, found in src/components/BaseHead.astro L:11
-	title: 'Wilberk Ledezma - Frontend Developer',
+	title: 'Wilberk Ledezma · AI & Full Stack Engineer',
 	// Meta property used as the default description meta property
 	description:
-		'Desarrollador Full Stack especializado en React, Next.js y Astro. Creador de experiencias web modernas, escalables y optimizadas con enfoque en rendimiento y experiencia de usuario.',
+		'AI & Full Stack Engineer en Factor[IA]. Construyo productos web y flujos con Claude, Codex, Gemini, React, Next.js y Astro.',
 	// HTML lang property, found in src/layouts/Base.astro L:18
 	lang: 'es_ES',
 	// Meta property, found in src/components/BaseHead.astro L:42

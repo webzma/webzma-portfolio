@@ -1,4 +1,6 @@
 ---
+import { Icon } from 'astro-icon/components'
+import AiIcon from '@/components/AiIcon.astro'
 import { getLangFromUrl, useTranslations, useTranslatedPath } from '@/i18n/utils'
 import { projects, experience, education, socials, now, contact } from '@/i18n/ui'
 import type { ProjectEntry } from '@/i18n/ui'
@@ -12,85 +14,210 @@ const roles = experience[lang]
 const study = education[lang]
 const nowEntry = now[lang]
 
-/* Stamps are stored as YYYY-MM so they stay sortable; the changelog prints
-   them as calendar versions (2025-10 → v2025.10). */
-const version = (stamp: string) => `v${stamp.replace('-', '.')}`
-
-/* Day 1 at noon UTC keeps the month from slipping a timezone backwards. */
 const nowLabel = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'es-ES', {
 	month: 'long',
 	year: 'numeric',
 	timeZone: 'UTC'
 }).format(new Date(`${nowEntry.stamp}-01T12:00:00Z`))
 
-/* A project tied to a role ships inside that version of the log; the rest
-   keep their own list above it, so nothing is ever dropped from the page. */
-const loose = work.filter((project) => !project.at)
-const shippedUnder = (id: string) => work.filter((project) => project.at === id)
+const liveCount = work.filter((p) => p.status === 'live').length
 
-const projectLink = (project: ProjectEntry) => ({
-	href: project.study ? translatePath(`/work/${project.slug}/`) : project.href,
-	external: !project.study
-})
+const aiModels = [
+	{
+		id: 'claude',
+		name: 'Claude',
+		role: t('hero.ai.claude.role'),
+		desc: t('hero.ai.claude.desc'),
+		tag: t('hero.ai.claude.tag')
+	},
+	{
+		id: 'codex',
+		name: 'Codex',
+		role: t('hero.ai.codex.role'),
+		desc: t('hero.ai.codex.desc'),
+		tag: t('hero.ai.codex.tag')
+	},
+	{
+		id: 'gemini',
+		name: 'Gemini',
+		role: t('hero.ai.gemini.role'),
+		desc: t('hero.ai.gemini.desc'),
+		tag: t('hero.ai.gemini.tag')
+	}
+]
+
+const loopSteps = [
+	{ num: t('loop.s1.num'), title: t('loop.s1.title'), desc: t('loop.s1.desc') },
+	{ num: t('loop.s2.num'), title: t('loop.s2.title'), desc: t('loop.s2.desc') },
+	{ num: t('loop.s3.num'), title: t('loop.s3.title'), desc: t('loop.s3.desc') }
+]
+
+const ledgerRules = [
+	{ num: '01', title: t('ledger.r1.title'), desc: t('ledger.r1.desc') },
+	{ num: '02', title: t('ledger.r2.title'), desc: t('ledger.r2.desc') },
+	{ num: '03', title: t('ledger.r3.title'), desc: t('ledger.r3.desc') },
+	{ num: '04', title: t('ledger.r4.title'), desc: t('ledger.r4.desc') }
+]
+
+const radarRowA: Array<{
+	name: string
+	icon?: string
+	aiIcon?: 'claude' | 'codex' | 'gemini'
+	ai?: boolean
+}> = [
+	{ name: 'Claude', aiIcon: 'claude', ai: true },
+	{ name: 'Codex', aiIcon: 'codex', ai: true },
+	{ name: 'Gemini', aiIcon: 'gemini', ai: true },
+	{ name: 'Next.js', icon: 'nextjs' },
+	{ name: 'React', icon: 'react' },
+	{ name: 'Astro', icon: 'astro' },
+	{ name: 'TypeScript', icon: 'typescript' }
+]
+
+const radarRowB = [
+	{ name: 'Payload CMS', icon: 'payload' },
+	{ name: 'Node.js', icon: 'nodejs' },
+	{ name: 'Shopify', icon: 'shopify' },
+	{ name: 'TailwindCSS', icon: 'tailwindcss' },
+	{ name: 'Docker', icon: 'docker' },
+	{ name: 'FastAPI', icon: 'fastapi' },
+	{ name: 'Vercel', icon: 'vercel' }
+]
+
+const splitStack = (stack: string) => stack.split('·').map((s) => s.trim())
+
+const projectCaseHref = (project: ProjectEntry) =>
+	project.study ? translatePath(`/work/${project.slug}/`) : project.href
 ---
 
-<!--
-	Changelog. The page is a release log of a career: `whoami` up top, an
-	optional `ls` of client work, then `git log` from HEAD (the dated "Ahora"
-	note) back to the first commit (the degree). Every version number is a
-	real start date, never decoration.
--->
-<section class='whoami reveal' style='--i: 1'>
-	<p class='prompt'><span class='prompt__sign' aria-hidden='true'>$</span> whoami</p>
-
-	<h1 class='whoami__name'>{t('hero.name')}</h1>
-	<p class='whoami__role'>{t('hero.role')}</p>
-
-	<p class='whoami__lede'>{t('hero.intro')}</p>
-	<p class='whoami__sub'>{t('hero.intro2')}</p>
-
-	<!--
-		The address is copyable rather than a mailto: — a mailto opens
-		whatever client the machine happens to have registered, which on a
-		work laptop is usually the wrong one. Copying always works.
-	-->
-	<dl class='facts'>
-		<div class='facts__row'>
-			<dt class='facts__key'>{t('meta.status')}</dt>
-			<dd class='facts__value facts__value--live'>
-				<span class='spec__dot' aria-hidden='true'></span>{t('hero.status')}
-			</dd>
+<!-- ══ Hero Bento (No Avatar · AI-Native Console) ═══════════════════════════ -->
+<section class='hero-bento reveal' style='--i: 1'>
+	<div>
+		<div class='hero-status-bar'>
+			<span class='status-badge'>
+				<span class='live-dot' aria-hidden='true'></span>
+				{t('hero.status')}
+			</span>
+			<span class='clock-pill' data-ve-clock>
+				<span aria-hidden='true'>VE ·</span>
+				<span data-clock-time>--:-- UTC-4</span>
+			</span>
 		</div>
 
-		<div class='facts__row'>
-			<dt class='facts__key'>{t('meta.location')}</dt>
-			<dd class='facts__value'>{t('hero.base')}</dd>
+		<h1 class='hero-name'>
+			{t('hero.name')}<span class='hero-name__accent' aria-hidden='true'>.</span>
+		</h1>
+
+		<p class='hero-role-line'>
+			<span class='hero-role-line__tag'>{t('hero.role')}</span>
+			<span aria-hidden='true'>·</span>
+			<span>{t('hero.base')}</span>
+		</p>
+
+		<p class='hero-intro'>{t('hero.intro')}</p>
+		<p class='hero-sub'>{t('hero.intro2')}</p>
+
+		<div class='hero-actions'>
+			<a href='#trabajo' class='btn btn--primary'>
+				<span>{t('hero.cta.work')}</span>
+				<span aria-hidden='true'>↓</span>
+			</a>
+
+			<button
+				class='copy-pill'
+				type='button'
+				data-copy={contact.email}
+				data-label-idle={t('copy.hint')}
+				data-label-done={t('copy.done')}
+			>
+				<span>{contact.email}</span>
+				<span class='copy-pill__tag' aria-hidden='true'>{t('copy.hint')}</span>
+			</button>
+			<span class='sr-only' role='status' data-copy-status></span>
+		</div>
+	</div>
+
+	<aside class='studio-card' aria-label={t('hero.card.title')}>
+		<div class='studio-card__head'>
+			<div>
+				<p class='studio-card__handle'>@webzma · AI × CODE</p>
+				<h2 class='studio-card__title'>{t('hero.card.title')}</h2>
+				<p class='studio-card__coords'>{t('hero.card.coords')}</p>
+			</div>
+
+			<div class='signal-bars' aria-hidden='true'>
+				<span></span>
+				<span></span>
+				<span></span>
+				<span></span>
+			</div>
 		</div>
 
-		<div class='facts__row'>
-			<dt class='facts__key'>{t('meta.email')}</dt>
-			<dd class='facts__value'>
-				<button
-					class='copy'
-					type='button'
-					data-copy={contact.email}
-					data-label-idle={t('copy.hint')}
-					data-label-done={t('copy.done')}
-				>
-					<span>{contact.email}</span>
-					<span class='copy__hint' aria-hidden='true'>{t('copy.hint')}</span>
-				</button>
-				<span class='sr-only' role='status' data-copy-status></span>
-			</dd>
+		<div class='ai-switcher' data-ai-switcher>
+			<p class='mono-label'>{t('hero.ai.label')}</p>
+			<div class='ai-tabs' role='tablist' aria-label={t('hero.ai.label')}>
+				{
+					aiModels.map((model, idx) => (
+						<button
+							type='button'
+							role='tab'
+							class='ai-tab'
+							id={`tab-${model.id}`}
+							aria-selected={idx === 0 ? 'true' : 'false'}
+							aria-controls={`panel-${model.id}`}
+							data-ai-tab={model.id}
+						>
+							<span class='ai-tab__dot' aria-hidden='true' />
+							<span>{model.name}</span>
+						</button>
+					))
+				}
+			</div>
+
+			{
+				aiModels.map((model, idx) => (
+					<div
+						class='ai-panel'
+						role='tabpanel'
+						id={`panel-${model.id}`}
+						aria-labelledby={`tab-${model.id}`}
+						hidden={idx !== 0}
+						data-ai-panel={model.id}
+					>
+						<div class='ai-panel__head'>
+							<span class='ai-panel__role'>{model.role}</span>
+							<span class='ai-panel__tag'>{model.tag}</span>
+						</div>
+						<p class='ai-panel__desc'>{model.desc}</p>
+					</div>
+				))
+			}
 		</div>
 
-		<div class='facts__row'>
-			<dt class='facts__key'>{t('meta.links')}</dt>
-			<dd class='facts__value facts__links'>
+		<div class='studio-metrics'>
+			<div>
+				<p class='studio-metric__val'>
+					{String(liveCount).padStart(2, '0')}<span>+</span>
+				</p>
+				<p class='studio-metric__label'>{t('hero.metric.shipped')}</p>
+			</div>
+			<div>
+				<p class='studio-metric__val'>03<span>×</span></p>
+				<p class='studio-metric__label'>{t('hero.metric.models')}</p>
+			</div>
+			<div>
+				<p class='studio-metric__val'>ES<span>/</span>EN</p>
+				<p class='studio-metric__label'>{t('hero.metric.langs')}</p>
+			</div>
+		</div>
+
+		<div class='studio-card__links'>
+			<span class='mono-label'>{t('meta.links')}</span>
+			<div class='flex flex-wrap items-center gap-x-4 gap-y-1 text-sm'>
 				{
 					socials.map((social) => (
 						<a
-							class='link whitespace-nowrap'
+							class='link whitespace-nowrap font-mono text-xs'
 							href={social.href}
 							target='_blank'
 							rel='noopener noreferrer'
@@ -102,174 +229,294 @@ const projectLink = (project: ProjectEntry) => ({
 						</a>
 					))
 				}
-			</dd>
+			</div>
 		</div>
-	</dl>
+	</aside>
 </section>
 
-{
-	loose.length > 0 && (
-		<section class='reveal block' id='trabajo' style='--i: 2'>
-			<header class='block__head'>
-				<p class='prompt'>
-					<span class='prompt__sign' aria-hidden='true'>
-						$
-					</span>{' '}
-					ls ./{t('work.title').toLowerCase()}
-				</p>
-				<h2 class='block__title'>{t('work.title')}</h2>
-				<p class='block__lede'>
-					{t('work.lede')}{' '}
-					<span class='block__count'>
-						{String(loose.length).padStart(2, '0')} {t('work.unit')}
-					</span>
-				</p>
-			</header>
+<!-- ══ Selected Work Showcase ══════════════════════════════════════════════ -->
+<section class='craft-section reveal' id='trabajo' style='--i: 2'>
+	<header class='craft-head'>
+		<div>
+			<p class='craft-head__eyebrow'>{t('work.eyebrow')}</p>
+			<h2 class='craft-head__title'>{t('work.title')}</h2>
+			<p class='craft-head__lede'>{t('work.lede')}</p>
+		</div>
 
-			<ul class='ls'>
-				{loose.map((project) => {
-					const { href, external } = projectLink(project)
-					return (
-						<li>
-							<a
-								class='ls__row'
-								href={href}
-								target={external ? '_blank' : undefined}
-								rel={external ? 'noopener noreferrer' : undefined}
-								data-astro-prefetch={external ? undefined : true}
-							>
-								<span class='ls__name'>
-									{project.name}
-									{external && (
-										<span class='row__arrow' aria-hidden='true'>
-											&nbsp;&#8599;&#xFE0E;
-										</span>
-									)}
-								</span>
-								<span class='ls__host'>{project.host}</span>
-								<span class='ls__desc'>{project.description}</span>
-								<span class='ls__stack'>
-									{project.status === 'archived' && (
-										<span class='ls__archived'>{t('status.archived')} · </span>
-									)}
-									{project.stack}
-								</span>
-							</a>
-						</li>
-					)
-				})}
-			</ul>
-		</section>
-	)
-}
-
-<section class='reveal block' id='changelog' style='--i: 3'>
-	<header class='block__head'>
-		<p class='prompt'><span class='prompt__sign' aria-hidden='true'>$</span> git log</p>
-		<h2 class='block__title'>{t('log.title')}</h2>
-		<p class='block__lede'>{t('log.lede')}</p>
+		<div class='filter-bar' role='group' aria-label={t('work.title')}>
+			<button class='filter-btn' type='button' data-filter='all' aria-pressed='true'>
+				{t('work.filter.all')} ({work.length})
+			</button>
+			<button class='filter-btn' type='button' data-filter='platform' aria-pressed='false'>
+				{t('work.filter.platform')}
+			</button>
+			<button class='filter-btn' type='button' data-filter='ecommerce' aria-pressed='false'>
+				{t('work.filter.ecommerce')}
+			</button>
+			<button class='filter-btn' type='button' data-filter='events' aria-pressed='false'>
+				{t('work.filter.events')}
+			</button>
+		</div>
 	</header>
 
-	<ol class='log'>
-		<!--
-			HEAD is the "Ahora" note: the only entry that goes stale on its own,
-			which is why it carries its own date stamp.
-		-->
-		<li class='log__entry log__entry--head' id='ahora'>
-			<div class='log__ver'>
-				<span class='log__num'>{version(nowEntry.stamp)}</span>
-				<span class='log__when'>HEAD · {t('log.head')}</span>
-			</div>
-			<div class='log__body'>
-				<h3 class='log__title'>{t('now.title')}</h3>
-				<p class='log__text'>{nowEntry.note}</p>
-				<ul class='log__changes'>
-					{
-						nowEntry.items.map((item) => (
-							<li>
-								<span class='log__plus' aria-hidden='true'>
-									+
-								</span>
-								<span>
-									<span class='log__key'>{item.label}</span> {item.value}
-								</span>
-							</li>
-						))
-					}
-				</ul>
-				<p class='log__stamp'>
-					{t('now.stamp')} · <time datetime={nowEntry.stamp}>{nowLabel}</time>
-				</p>
-			</div>
-		</li>
-
+	<div class='work-grid' data-work-grid>
 		{
-			roles.map((role) => {
-				const shipped = shippedUnder(role.id)
+			work.map((project, idx) => {
+				const featured = idx === 0
+				const caseHref = projectCaseHref(project)
+				const num = String(idx + 1).padStart(2, '0')
+				const tags = splitStack(project.stack)
+
 				return (
-					<li class='log__entry' id={role.id}>
-						<div class='log__ver'>
-							<span class='log__num'>{version(role.start)}</span>
-							<span class='log__when'>{role.date}</span>
+					<article
+						class:list={['project-card', featured && 'project-card--featured']}
+						data-category={project.category}
+					>
+						{project.shot && (
+							<a
+								href={caseHref}
+								class='project-card__media block'
+								data-astro-prefetch
+								aria-label={`${project.name} — ${t('work.read')}`}
+							>
+								<img
+									src={project.shot}
+									alt={`${project.name} — ${project.host}`}
+									class='project-card__img'
+									loading={featured ? 'eager' : 'lazy'}
+									decoding='async'
+								/>
+								<span class='project-card__index'>{num}</span>
+							</a>
+						)}
+
+						<div class='project-card__body'>
+							<div>
+								<div class='project-card__top'>
+									<span class='project-card__category'>
+										{!project.shot && `${num} · `}
+										{project.categoryLabel}
+									</span>
+									<span
+										class:list={[
+											'project-card__status',
+											project.status === 'archived' && 'project-card__status--archived'
+										]}
+									>
+										{t(project.status === 'live' ? 'status.live' : 'status.archived')}
+									</span>
+								</div>
+
+								<h3 class='project-card__title'>
+									<a href={caseHref} class='link' data-astro-prefetch>
+										{project.name}
+									</a>
+								</h3>
+								<p class='project-card__desc'>{project.description}</p>
+							</div>
+
+							<div class='flex flex-col gap-4'>
+								<div class='project-card__tags'>
+									{tags.map((tech) => (
+										<span class='tech-pill'>{tech}</span>
+									))}
+								</div>
+
+								<div class='project-card__foot'>
+									<span class='project-card__host'>{project.host}</span>
+									<div class='project-card__actions'>
+										{project.study && (
+											<a href={caseHref} class='link' data-astro-prefetch>
+												{t('work.read')} <span aria-hidden='true'>→</span>
+											</a>
+										)}
+										<a
+											href={project.href}
+											class='link'
+											target='_blank'
+											rel='noopener noreferrer'
+										>
+											{t('work.visit')}
+											<span class='row__arrow' aria-hidden='true'>
+												&nbsp;&#8599;&#xFE0E;
+											</span>
+										</a>
+									</div>
+								</div>
+							</div>
 						</div>
-						<div class='log__body'>
-							<h3 class='log__title'>{role.title}</h3>
-							<p class='log__sub'>{role.company}</p>
-							<p class='log__text'>{role.description}</p>
-							{shipped.length > 0 && (
-								<ul class='log__changes' aria-label={t('log.shipped')}>
-									{shipped.map((project) => {
-										const { href, external } = projectLink(project)
-										return (
-											<li>
-												<span class='log__plus' aria-hidden='true'>
-													+
-												</span>
-												<span>
-													<a
-														class='link'
-														href={href}
-														target={external ? '_blank' : undefined}
-														rel={external ? 'noopener noreferrer' : undefined}
-													>
-														{project.name}
-													</a>{' '}
-													<span class='log__dim'>
-														{project.host} · {project.stack}
-													</span>
-												</span>
-											</li>
-										)
-									})}
-								</ul>
-							)}
-						</div>
-					</li>
+					</article>
 				)
 			})
 		}
+	</div>
+</section>
 
-		<li class='log__entry' id='educacion'>
-			<div class='log__ver'>
-				<span class='log__num'>{version(study.start)}</span>
-				<span class='log__when'>{study.date}</span>
+<!-- ══ Uncommon Section 1: Human × AI Engineering Loop ═════════════════════ -->
+<section class='craft-section reveal' id='metodo' style='--i: 3'>
+	<header class='craft-head'>
+		<div>
+			<p class='craft-head__eyebrow'>{t('loop.eyebrow')}</p>
+			<h2 class='craft-head__title'>{t('loop.title')}</h2>
+			<p class='craft-head__lede'>{t('loop.lede')}</p>
+		</div>
+	</header>
+
+	<div class='loop-grid'>
+		{
+			loopSteps.map((step) => (
+				<article class='loop-card'>
+					<span class='loop-card__watermark' aria-hidden='true'>
+						{step.num}
+					</span>
+					<span class='loop-card__num'>{step.num}</span>
+					<h3 class='loop-card__title'>{step.title}</h3>
+					<p class='loop-card__desc'>{step.desc}</p>
+				</article>
+			))
+		}
+	</div>
+</section>
+
+<!-- ══ Trajectory & Updated "Ahora" Card ═══════════════════════════════════ -->
+<section class='craft-section reveal' id='trayectoria' style='--i: 4'>
+	<header class='craft-head'>
+		<div>
+			<p class='craft-head__eyebrow'>{t('log.eyebrow')}</p>
+			<h2 class='craft-head__title'>{t('log.title')}</h2>
+			<p class='craft-head__lede'>{t('log.lede')}</p>
+		</div>
+	</header>
+
+	<div class='trajectory-grid'>
+		<aside class='now-panel' id='ahora'>
+			<p class='now-panel__badge'>
+				<span class='live-dot' aria-hidden='true'></span>
+				<span>{t('now.title')}</span>
+			</p>
+
+			<p class='now-panel__note'>{nowEntry.note}</p>
+
+			<dl class='now-panel__list'>
+				{
+					nowEntry.items.map((item) => (
+						<div class='now-panel__item'>
+							<dt class='now-panel__key'>{item.label}</dt>
+							<dd class='now-panel__val'>{item.value}</dd>
+						</div>
+					))
+				}
+			</dl>
+
+			<p class='now-panel__stamp'>
+				{t('now.stamp')} · <time datetime={nowEntry.stamp}>{nowLabel}</time>
+			</p>
+		</aside>
+
+		<ol class='timeline'>
+			{
+				roles.map((role, idx) => (
+					<li
+						class:list={['timeline__item', idx === 0 && 'timeline__item--current']}
+						id={role.id}
+					>
+						<span class='timeline__node' aria-hidden='true' />
+						<div class='timeline__head'>
+							<h3 class='timeline__role'>{role.title}</h3>
+							<span class='timeline__date'>{role.date}</span>
+						</div>
+						<p class='timeline__company'>{role.company}</p>
+						<p class='timeline__desc'>{role.description}</p>
+					</li>
+				))
+			}
+
+			<li class='timeline__item' id='educacion'>
+				<span class='timeline__node' aria-hidden='true'></span>
+				<div class='timeline__head'>
+					<h3 class='timeline__role'>{study.degree}</h3>
+					<span class='timeline__date'>{study.date}</span>
+				</div>
+				<p class='timeline__company'>{study.school}</p>
+			</li>
+		</ol>
+	</div>
+</section>
+
+<!-- ══ Uncommon Section 2: Craft Ledger & Live Tech Radar ══════════════════ -->
+<section class='craft-section reveal' id='criterio' style='--i: 5'>
+	<header class='craft-head'>
+		<div>
+			<p class='craft-head__eyebrow'>{t('ledger.eyebrow')}</p>
+			<h2 class='craft-head__title'>{t('ledger.title')}</h2>
+			<p class='craft-head__lede'>{t('ledger.lede')}</p>
+		</div>
+
+		<a href='/tools/' class='backlink' data-astro-prefetch>
+			{t('nav.tools')}
+			<span aria-hidden='true'>&#8594;</span>
+		</a>
+	</header>
+
+	<div class='ledger-layout'>
+		<ol class='ledger-list'>
+			{
+				ledgerRules.map((rule) => (
+					<li class='ledger-row'>
+						<span class='ledger-row__num'>{rule.num}</span>
+						<div>
+							<h3 class='ledger-row__title'>{rule.title}</h3>
+							<p class='ledger-row__desc'>{rule.desc}</p>
+						</div>
+					</li>
+				))
+			}
+		</ol>
+
+		<div class='radar-card'>
+			<div class='flex items-center justify-between gap-2'>
+				<span class='mono-label'>{t('ledger.stack.title')}</span>
+				<span class='font-mono text-xs text-accent-ink'>Claude · Codex · Gemini</span>
 			</div>
-			<div class='log__body'>
-				<h3 class='log__title'>{study.degree}</h3>
-				<p class='log__sub'>{study.school}</p>
+
+			<div class='marquee' aria-label='AI & Frontend Stack'>
+				<div class='marquee__track'>
+					{
+						[...radarRowA, ...radarRowA].map((item) => (
+							<span class:list={['radar-pill', item.ai && 'radar-pill--ai']}>
+								{item.aiIcon && <AiIcon name={item.aiIcon} class='h-3.5 w-3.5 shrink-0' />}
+								{item.icon && <Icon name={item.icon} class='h-3.5 w-3.5 shrink-0' aria-hidden='true' />}
+								{item.ai && <span class='live-dot' aria-hidden='true' />}
+								<span>{item.name}</span>
+							</span>
+						))
+					}
+				</div>
 			</div>
-		</li>
-	</ol>
+
+			<div class='marquee' aria-label='Backend & Infra Stack'>
+				<div class='marquee__track marquee__track--reverse'>
+					{
+						[...radarRowB, ...radarRowB].map((item) => (
+							<span class='radar-pill'>
+								{item.icon && <Icon name={item.icon} class='h-3.5 w-3.5 shrink-0' aria-hidden='true' />}
+								<span>{item.name}</span>
+							</span>
+						))
+					}
+				</div>
+			</div>
+		</div>
+	</div>
 </section>
 
 <script>
-	/* ── Copy-to-clipboard ───────────────────────────────────────────────── */
 	function bindCopy() {
 		document.querySelectorAll<HTMLButtonElement>('button[data-copy]').forEach((btn) => {
 			if (btn.dataset.bound === 'true') return
 			btn.dataset.bound = 'true'
 
-			const hint = btn.querySelector<HTMLElement>('.copy__hint')
+			const hint = btn.querySelector<HTMLElement>('.copy-pill__tag, .copy__hint')
 			const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]')
 			let timer: number | undefined
 
@@ -280,9 +527,6 @@ const projectLink = (project: ProjectEntry) => ({
 				try {
 					await navigator.clipboard.writeText(value)
 				} catch {
-					/* Insecure context or a denied permission — select the text so
-					   the visitor can still copy it by hand instead of nothing
-					   happening at all. */
 					const range = document.createRange()
 					range.selectNodeContents(btn)
 					const sel = window.getSelection()
@@ -307,6 +551,68 @@ const projectLink = (project: ProjectEntry) => ({
 		})
 	}
 
-	bindCopy()
-	document.addEventListener('astro:after-swap', bindCopy)
+	function bindWorkFilters() {
+		const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn[data-filter]')
+		const cards = document.querySelectorAll<HTMLElement>('[data-work-grid] .project-card')
+		if (!buttons.length || !cards.length) return
+
+		buttons.forEach((btn) => {
+			if (btn.dataset.bound === 'true') return
+			btn.dataset.bound = 'true'
+
+			btn.addEventListener('click', () => {
+				const filter = btn.dataset.filter ?? 'all'
+				buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)))
+				cards.forEach((card) => {
+					const match = filter === 'all' || card.dataset.category === filter
+					card.hidden = !match
+				})
+			})
+		})
+	}
+
+	function bindAiSwitcher() {
+		const root = document.querySelector<HTMLElement>('[data-ai-switcher]')
+		if (!root || root.dataset.bound === 'true') return
+		root.dataset.bound = 'true'
+
+		const tabs = root.querySelectorAll<HTMLButtonElement>('[data-ai-tab]')
+		const panels = root.querySelectorAll<HTMLElement>('[data-ai-panel]')
+
+		tabs.forEach((tab) => {
+			tab.addEventListener('click', () => {
+				const target = tab.dataset.aiTab
+				tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)))
+				panels.forEach((p) => {
+					p.hidden = p.dataset.aiPanel !== target
+				})
+			})
+		})
+	}
+
+	function updateCaracasClock() {
+		const el = document.querySelector<HTMLElement>('[data-clock-time]')
+		if (!el) return
+		try {
+			const formatted = new Intl.DateTimeFormat('en-GB', {
+				timeZone: 'America/Caracas',
+				hour: '2-digit',
+				minute: '2-digit',
+				hour12: false
+			}).format(new Date())
+			el.textContent = `${formatted} UTC-4`
+		} catch {
+			el.textContent = 'UTC-4'
+		}
+	}
+
+	function initHome() {
+		bindCopy()
+		bindWorkFilters()
+		bindAiSwitcher()
+		updateCaracasClock()
+	}
+
+	initHome()
+	document.addEventListener('astro:after-swap', initHome)
 </script>
